@@ -1,0 +1,1383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<meta name="theme-color" content="#020816"/>
+
+<title>AI Prototype Sandbox · prototype-sandbox.dev</title>
+
+<meta name="description" content="A sanitised prototype hub of department-by-department analytics tools for NHS teams — voice-first exploration with no server-side retention."/>
+<meta property="og:type" content="website"/>
+<meta property="og:title" content="AI Prototype Sandbox"/>
+<meta property="og:description" content="Sanitised, governance-friendly prototype hub for department-by-department analytics tools — built by ICT, with no server-side retention."/>
+<meta property="og:url" content="https://prototype-sandbox.dev/"/>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,0,500;1,400&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --bg0: #020816;
+  --bg1: #040d1e;
+
+  --nhs-dark: #003087;
+  --nhs-blue: #005EB8;
+  --nhs-light: #41B6E6;
+  --nhs-aqua: #00A9CE;
+  --nhs-green: #009639;
+  --nhs-red: #DA291C;
+  --nhs-amber: #FFB81C;
+
+  --ink: rgba(255,255,255,.93);
+  --muted: rgba(255,255,255,.62);
+  --muted2: rgba(255,255,255,.40);
+
+  --panel: rgba(255,255,255,.06);
+  --border: rgba(255,255,255,.12);
+
+  --max: 1220px;
+  --r: 20px;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow-x:hidden}
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  color: var(--ink);
+  background:
+    radial-gradient(1400px 800px at 8% 5%, rgba(0,48,135,.55) 0%, transparent 55%),
+    radial-gradient(1200px 700px at 92% 12%, rgba(0,94,184,.35) 0%, transparent 55%),
+    radial-gradient(1000px 600px at 50% 95%, rgba(0,169,206,.18) 0%, transparent 55%),
+    linear-gradient(175deg, var(--bg0) 0%, var(--bg1) 100%);
+}
+
+/* ── FX LAYERS ─────────────────────────────────────────── */
+#fx { position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.95 }
+
+.scanlines {
+  position:fixed;inset:0;pointer-events:none;z-index:1;
+  background: repeating-linear-gradient(
+    180deg,
+    rgba(255,255,255,.012) 0px,
+    rgba(255,255,255,.012) 1px,
+    transparent 2px, transparent 6px
+  );
+  mix-blend-mode:overlay;opacity:.3;
+}
+
+.vignette {
+  position:fixed;inset:0;pointer-events:none;z-index:1;
+  background:radial-gradient(circle at 50% 35%,transparent 0%,rgba(0,0,0,.38) 65%,rgba(0,0,0,.65) 100%);
+}
+
+/* identity stripe at very top */
+.nhs-stripe {
+  position:fixed;top:0;left:0;right:0;height:3px;z-index:100;
+  background:linear-gradient(90deg,
+    var(--nhs-dark) 0%,
+    var(--nhs-blue) 30%,
+    var(--nhs-light) 55%,
+    var(--nhs-aqua) 70%,
+    var(--nhs-green) 85%,
+    var(--nhs-blue) 100%
+  );
+}
+
+/* ── LAYOUT ─────────────────────────────────────────────── */
+.wrap {
+  position:relative;z-index:3;
+  max-width:var(--max);
+  margin:0 auto;
+  padding:52px 24px 80px;
+}
+
+.skip-link{
+  position:absolute;left:-999px;top:10px;
+  background:#fff;color:#000;padding:8px 12px;border-radius:10px;
+}
+.skip-link:focus{left:24px;z-index:999}
+
+/* ── HEADER ─────────────────────────────────────────────── */
+header {
+  display:flex;align-items:center;justify-content:space-between;
+  gap:16px;flex-wrap:wrap;padding-bottom:22px;
+  border-bottom:1px solid rgba(255,255,255,.07);
+  margin-bottom:10px;
+}
+
+.brand { display:flex;align-items:center;gap:16px }
+
+/* badge */
+.nhs-mark {
+  width:52px;height:52px;border-radius:12px;
+  background:var(--nhs-blue);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Syne',sans-serif;font-weight:800;
+  font-size:17px;color:#fff;letter-spacing:.04em;
+  border:1px solid rgba(65,182,230,.3);
+  box-shadow:0 0 0 4px rgba(0,94,184,.2),0 12px 40px rgba(0,48,135,.6);
+  position:relative;overflow:hidden;flex-shrink:0;
+}
+.nhs-mark::after {
+  content:'';position:absolute;inset:-60%;
+  background:conic-gradient(from 200deg,rgba(255,255,255,0),rgba(255,255,255,.22),rgba(255,255,255,0));
+  animation:sweep 4s ease-in-out infinite;
+}
+@keyframes sweep{0%,55%{transform:translateX(-18%) rotate(10deg);opacity:0}70%{opacity:1}100%{transform:translateX(18%) rotate(10deg);opacity:0}}
+
+.brand-text h1 {
+  font-family:'Syne',sans-serif;font-weight:800;
+  font-size:13px;letter-spacing:.18em;text-transform:uppercase;
+  color:rgba(255,255,255,.88);
+}
+.brand-text .sub {
+  font-size:11px;letter-spacing:.10em;text-transform:uppercase;
+  color:rgba(255,255,255,.45);margin-top:3px;
+}
+
+.header-pills { display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end }
+.pill {
+  display:inline-flex;align-items:center;gap:8px;
+  padding:8px 14px;border-radius:999px;
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.11);
+  backdrop-filter:blur(12px);font-size:11.5px;letter-spacing:.07em;
+  text-transform:uppercase;color:rgba(255,255,255,.65);
+}
+.live-dot {
+  width:7px;height:7px;border-radius:50%;
+  background:var(--nhs-green);
+  box-shadow:0 0 0 3px rgba(0,150,57,.2),0 0 14px rgba(0,150,57,.5);
+  animation:livePulse 2s ease-in-out infinite;
+}
+@keyframes livePulse{
+  0%,100%{box-shadow:0 0 0 3px rgba(0,150,57,.2),0 0 14px rgba(0,150,57,.5)}
+  50%{box-shadow:0 0 0 5px rgba(0,150,57,.12),0 0 22px rgba(0,150,57,.4)}
+}
+
+/* ── IG / SAFE BANNER ───────────────────────────────────── */
+.notice {
+  margin-top:18px;
+  border-radius:14px;
+  background:rgba(255,255,255,.045);
+  border:1px solid rgba(255,255,255,.09);
+  padding:12px 14px;
+  display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap;
+}
+.notice strong{
+  color:rgba(255,255,255,.88);
+  font-weight:600;
+}
+.notice p{
+  margin:0;
+  font-size:12.5px;
+  line-height:1.6;
+  color:rgba(255,255,255,.62);
+  max-width:92ch;
+}
+.notice .tag{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:6px 10px;border-radius:999px;
+  background:rgba(0,0,0,.28);
+  border:1px solid rgba(255,255,255,.10);
+  font-size:11px;letter-spacing:.08em;text-transform:uppercase;
+  color:rgba(255,255,255,.55);
+}
+.notice .tag::before{
+  content:"";width:7px;height:7px;border-radius:50%;
+  background:rgba(255,184,28,.95);
+  box-shadow:0 0 0 3px rgba(255,184,28,.12),0 0 14px rgba(255,184,28,.25);
+}
+
+/* ── HERO ───────────────────────────────────────────────── */
+.hero { padding:36px 0 8px }
+
+.hero-eyebrow {
+  display:inline-flex;align-items:center;gap:8px;
+  font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--nhs-light);margin-bottom:16px;
+  border:1px solid rgba(65,182,230,.2);border-radius:20px;
+  padding:5px 14px;background:rgba(65,182,230,.06);
+}
+
+.hero h2 {
+  font-family:'Syne',sans-serif;
+  font-weight:800;
+  font-size:clamp(40px,5.6vw,72px);
+  line-height:1.02;
+  letter-spacing:-.022em;
+  margin-bottom:18px;
+  text-rendering:optimizeLegibility;
+  -webkit-font-smoothing:antialiased;
+}
+
+.hero h2 .line1 { display:block;color:rgba(255,255,255,.95) }
+.hero h2 .line2 {
+  display:block;
+  background:linear-gradient(90deg,var(--nhs-light),var(--nhs-aqua),rgba(0,94,184,.9));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+
+.hero-body {
+  max-width:82ch;font-size:15.5px;line-height:1.75;
+  color:var(--muted);margin-bottom:28px;
+}
+
+/* ECG hero decoration */
+.hero-ecg {
+  width:100%;height:48px;margin-bottom:32px;overflow:hidden;
+  border-radius:8px;background:rgba(0,94,184,.06);
+  border:1px solid rgba(65,182,230,.1);
+  position:relative;
+}
+.hero-ecg svg { width:200%;height:100%;display:block }
+.ecg-path {
+  stroke:var(--nhs-light);stroke-width:1.8;fill:none;opacity:.7;
+  stroke-dasharray:900;stroke-dashoffset:900;
+  animation:ecgScroll 3.5s linear infinite;
+}
+.ecg-path2 {
+  stroke:rgba(65,182,230,.25);stroke-width:1;fill:none;
+  stroke-dasharray:900;stroke-dashoffset:900;
+  animation:ecgScroll 3.5s linear infinite 1.75s;
+}
+@keyframes ecgScroll{to{stroke-dashoffset:-900}}
+
+/* ── STATS ROW ──────────────────────────────────────────── */
+.stats-row {
+  display:grid;grid-template-columns:repeat(4,1fr);gap:12px;
+  margin-bottom:36px;
+}
+.stat-item {
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);
+  border-radius:14px;padding:16px 18px;
+  animation:fadeUp .6s ease both;
+}
+.stat-item:nth-child(1){animation-delay:.1s}
+.stat-item:nth-child(2){animation-delay:.2s}
+.stat-item:nth-child(3){animation-delay:.3s}
+.stat-item:nth-child(4){animation-delay:.4s}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.stat-num {
+  font-family:'Syne',sans-serif;font-weight:800;
+  font-size:28px;color:#fff;line-height:1;margin-bottom:4px;
+}
+.stat-num span{color:var(--nhs-light);font-size:16px}
+.stat-label{font-size:11.5px;color:var(--muted);letter-spacing:.03em}
+
+/* ── SECTION HEADER ─────────────────────────────────────── */
+.section-hdr {
+  display:flex;align-items:center;gap:12px;margin-bottom:20px;
+}
+.section-hdr-title {
+  font-family:'Syne',sans-serif;font-weight:700;
+  font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+  color:rgba(255,255,255,.45);white-space:nowrap;
+}
+.section-hdr-line {
+  flex:1;height:1px;
+  background:linear-gradient(90deg,rgba(255,255,255,.12),transparent);
+}
+
+/* ── CARD GRID ──────────────────────────────────────────── */
+.grid {
+  display:grid;
+  grid-template-columns:repeat(12,1fr);
+  gap:16px;
+  margin-bottom:16px;
+}
+
+.card-full  { grid-column:span 12 }
+.card-half  { grid-column:span 6 }
+.card-third { grid-column:span 4 }
+
+/* Base card */
+.card {
+  border-radius:var(--r);
+  background:linear-gradient(175deg,rgba(255,255,255,.09),rgba(255,255,255,.04));
+  border:1px solid rgba(255,255,255,.11);
+  box-shadow:0 24px 80px rgba(0,0,0,.5);
+  overflow:hidden;position:relative;
+  backdrop-filter:blur(16px);
+  transform:translateZ(0);will-change:transform;
+  transition:border-color .2s,box-shadow .2s;
+  animation:fadeUp .7s ease both;
+}
+
+.card:nth-child(1){animation-delay:.15s}
+.card:nth-child(2){animation-delay:.25s}
+.card:nth-child(3){animation-delay:.35s}
+.card:nth-child(4){animation-delay:.45s}
+.card:nth-child(5){animation-delay:.55s}
+
+/* Accent glow per department */
+.card[data-accent="cardiac"]:hover{
+  border-color:rgba(65,182,230,.25);
+  box-shadow:0 34px 100px rgba(0,0,0,.6),0 0 50px rgba(65,182,230,.12);
+}
+.card[data-accent="clara"]:hover{
+  border-color:rgba(0,169,206,.3);
+  box-shadow:0 34px 100px rgba(0,0,0,.6),0 0 50px rgba(0,169,206,.15);
+}
+.card[data-accent="ortho"]:hover{
+  border-color:rgba(0,150,57,.22);
+  box-shadow:0 34px 100px rgba(0,0,0,.6),0 0 50px rgba(0,150,57,.1);
+}
+.card[data-accent="ed"]:hover{
+  border-color:rgba(218,41,28,.22);
+  box-shadow:0 34px 100px rgba(0,0,0,.6),0 0 50px rgba(218,41,28,.1);
+}
+.card[data-accent="math"]:hover{
+  border-color:rgba(124,58,237,.25);
+  box-shadow:0 34px 100px rgba(0,0,0,.6),0 0 50px rgba(34,211,238,.12);
+}
+
+.card::before {
+  content:'';position:absolute;inset:0;border-radius:inherit;
+  opacity:0;transition:opacity .3s;pointer-events:none;z-index:0;
+}
+.card[data-accent="cardiac"]::before{background:radial-gradient(600px 300px at 20% 10%,rgba(65,182,230,.1),transparent 60%)}
+.card[data-accent="clara"]::before{background:radial-gradient(600px 300px at 20% 10%,rgba(0,169,206,.12),transparent 60%)}
+.card[data-accent="ortho"]::before{background:radial-gradient(600px 300px at 20% 10%,rgba(0,150,57,.1),transparent 60%)}
+.card[data-accent="ed"]::before{background:radial-gradient(600px 300px at 20% 10%,rgba(218,41,28,.1),transparent 60%)}
+.card[data-accent="math"]::before{background:radial-gradient(600px 300px at 20% 10%,rgba(124,58,237,.12),transparent 60%)}
+.card:hover::before{opacity:1}
+
+.card-inner {
+  position:relative;z-index:1;
+  padding:20px;
+  display:flex;flex-direction:column;gap:14px;height:100%;
+}
+
+/* Status badge */
+.status {
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:10.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;
+  padding:4px 10px;border-radius:999px;width:fit-content;
+}
+.status.live {
+  background:rgba(0,150,57,.15);border:1px solid rgba(0,150,57,.3);color:#4ade80;
+}
+.status.live::before {
+  content:'';width:6px;height:6px;border-radius:50%;background:#4ade80;
+  box-shadow:0 0 8px rgba(74,222,128,.8);
+  animation:livePulse 1.8s ease-in-out infinite;
+}
+.status.dev {
+  background:rgba(255,184,28,.1);border:1px solid rgba(255,184,28,.25);color:var(--nhs-amber);
+}
+.status.dev::before {
+  content:'';width:6px;height:6px;border-radius:50%;background:var(--nhs-amber);opacity:.8;
+}
+.status.coming {
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:var(--muted2);
+}
+.status.coming::before{content:'';width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.3)}
+
+/* Department badge */
+.dept-badge { display:flex;align-items:center;gap:10px; }
+.dept-icon {
+  width:38px;height:38px;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;flex-shrink:0;
+}
+
+.card-title {
+  font-family:'Syne',sans-serif;font-weight:700;
+  font-size:20px;line-height:1.15;letter-spacing:-.01em;
+  margin:0;
+}
+
+.card-desc {
+  font-size:13.5px;color:var(--muted);line-height:1.65;margin:0;flex:1;
+}
+
+/* Art preview */
+.card-art {
+  height:120px;border-radius:12px;
+  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);
+  overflow:hidden;position:relative;
+}
+.card-art svg{width:100%;height:100%;display:block}
+
+/* Art sweep animation */
+.card-art::before {
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.04),transparent);
+  transform:translateX(-100%);
+  animation:artSweep 3s ease-in-out infinite;
+  pointer-events:none;z-index:1;
+}
+@keyframes artSweep{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+
+/* Feature pills */
+.card-features { display:flex;gap:6px;flex-wrap:wrap; }
+.feat {
+  font-size:11px;letter-spacing:.06em;text-transform:uppercase;
+  padding:4px 9px;border-radius:999px;
+  background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.1);
+  color:rgba(255,255,255,.55);
+}
+
+/* CTA */
+.card-actions {
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  margin-top:auto;padding-top:4px;
+}
+
+
+/* Tilt system uses CSS vars (so we don't clobber other transforms) */
+[data-tilt], [data-tilt-cta]{
+  --rx:0deg; --ry:0deg; --lift:0px; --scale:1;
+  transform: perspective(1100px) rotateX(var(--rx)) rotateY(var(--ry)) translateY(calc(-1 * var(--lift))) scale(var(--scale));
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+/* CTA box (the "board" around button + url) */
+.cta-box{
+  margin-top:auto;
+  padding:12px 12px;
+  border-radius:18px;
+  background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+  border:1px solid rgba(255,255,255,.11);
+  box-shadow: 0 14px 44px rgba(0,0,0,.38);
+  position:relative;
+  overflow:hidden;
+}
+
+/* subtle sweep + glow */
+.cta-box::before{
+  content:"";
+  position:absolute; inset:0;
+  background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.08), rgba(255,255,255,0));
+  opacity:.28;
+  transform: translateX(-65%);
+  transition: opacity .22s ease;
+  pointer-events:none;
+}
+.cta-box::after{
+  content:"";
+  position:absolute; inset:-18px;
+  background:
+    radial-gradient(circle at 22% 30%, rgba(255,255,255,.18), transparent 60%),
+    radial-gradient(circle at 76% 55%, rgba(34,211,238,.16), transparent 62%),
+    radial-gradient(circle at 60% 90%, rgba(124,58,237,.14), transparent 66%);
+  opacity:0;
+  filter: blur(18px);
+  transition: opacity .22s ease;
+  pointer-events:none;
+}
+
+.card:hover .cta-box::after,
+.card:focus-within .cta-box::after,
+.cta-box:hover::after,
+.cta-box:focus-within::after{
+  opacity:1;
+}
+.card:hover .cta-box::before,
+.card:focus-within .cta-box::before{
+  opacity:.55;
+  animation: ctaSweep 2.9s ease-in-out infinite;
+}
+
+@keyframes ctaSweep{
+  0%{transform: translateX(-70%);}
+  100%{transform: translateX(70%);}
+}
+
+@keyframes ctaPulse{
+  0%{transform: scale(1); filter: brightness(1);}
+  45%{transform: scale(1.015); filter: brightness(1.12);}
+  100%{transform: scale(1); filter: brightness(1);}
+}
+.cta-box.is-selected{
+  animation: ctaPulse .55s ease;
+}
+
+/* click / selection pulse for cards */
+[data-tilt].is-selected{
+  animation: ctaPulse .55s ease;
+}
+
+a.cta {
+  display:inline-flex;align-items:center;gap:8px;
+  padding:10px 16px;border-radius:12px;
+  font-family:'DM Sans',sans-serif;font-weight:600;font-size:13px;
+  text-decoration:none;color:#fff;
+  border:1px solid rgba(255,255,255,.18);
+  transition:transform .18s,box-shadow .18s,filter .18s;
+  box-shadow:0 8px 24px rgba(0,0,0,.35);
+}
+a.cta:hover{transform:translateY(-1px);filter:brightness(1.08);box-shadow:0 14px 40px rgba(0,0,0,.5)}
+
+.cta-cardiac { background:linear-gradient(135deg,rgba(0,48,135,.9),rgba(0,94,184,.85)) }
+.cta-clara   { background:linear-gradient(135deg,rgba(0,94,184,.9),rgba(0,169,206,.85)) }
+.cta-ortho   { background:linear-gradient(135deg,rgba(0,100,40,.9),rgba(0,150,57,.8)) }
+.cta-ed      { background:linear-gradient(135deg,rgba(160,20,10,.9),rgba(218,41,28,.8)) }
+.cta-math    { background:linear-gradient(135deg,rgba(80,20,180,.9),rgba(34,211,238,.7)) }
+.cta-coming  { background:rgba(255,255,255,.06);color:var(--muted2);cursor:default }
+.cta-coming:hover{transform:none;filter:none}
+
+.url-tag {
+  font-size:10.5px;color:var(--muted2);letter-spacing:.04em;
+  font-family:'DM Sans',monospace;
+}
+
+/* ── COMING SOON ROW ─────────────────────────────────────── */
+.coming-row {
+  display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:36px;
+}
+.coming-card {
+  border-radius:14px;padding:16px 18px;
+  background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);
+  display:flex;align-items:center;gap:12px;
+  opacity:.7;transition:opacity .2s;
+  animation:fadeUp .7s ease both;
+}
+.coming-card:hover{opacity:1}
+.coming-icon{font-size:22px;flex-shrink:0}
+.coming-dept{font-family:'Syne',sans-serif;font-weight:700;font-size:13px;margin-bottom:2px}
+.coming-sub{font-size:11px;color:var(--muted2)}
+
+/* ── FOOTER ─────────────────────────────────────────────── */
+footer {
+  border-top:1px solid rgba(255,255,255,.07);
+  padding-top:24px;margin-top:8px;
+  display:flex;align-items:center;justify-content:space-between;
+  gap:16px;flex-wrap:wrap;
+}
+.footer-left{font-size:12px;color:var(--muted2);line-height:1.7}
+.footer-left strong{color:var(--muted);font-weight:500}
+.footer-links{display:flex;gap:8px;flex-wrap:wrap}
+.footer-link {
+  display:inline-flex;align-items:center;gap:6px;
+  padding:6px 12px;border-radius:999px;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);
+  font-size:11.5px;color:rgba(255,255,255,.65);
+  text-decoration:none;backdrop-filter:blur(10px);
+  transition:all .18s;
+}
+.footer-link:hover{border-color:rgba(255,255,255,.2);color:#fff;background:rgba(255,255,255,.08)}
+.footer-dot{width:6px;height:6px;border-radius:50%}
+
+/* ── RESPONSIVE ──────────────────────────────────────────── */
+@media(max-width:960px){
+  .card-half,.card-third{grid-column:span 12}
+  .stats-row,.coming-row{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:600px){
+  .stats-row{grid-template-columns:1fr 1fr}
+  .coming-row{grid-template-columns:1fr 1fr}
+  .hero h2{font-size:38px}
+}
+@media (prefers-reduced-motion: reduce){
+  /* Keep the starfield visible, but tone everything down */
+  #fx{opacity:.55}
+  .scanlines,.haze{display:none}
+  *{animation:none !important; transition:none !important;}
+}
+  *{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+
+<body>
+<a class="skip-link" href="#content">Skip to content</a>
+
+<div class="nhs-stripe"></div>
+<canvas id="fx" aria-hidden="true"></canvas>
+<div class="scanlines" aria-hidden="true"></div>
+<div class="vignette" aria-hidden="true"></div>
+
+<main id="content" class="wrap">
+
+  <!-- HEADER -->
+  <header>
+    <div class="brand">
+      <div class="nhs-mark" aria-label="NHS">NHS</div>
+      <div class="brand-text">
+        <h1>AI Prototype Sandbox</h1>
+        <div class="sub">prototype-sandbox.dev · KCH ICT (Information and Communication Technology)</div>
+      </div>
+    </div>
+    <div class="header-pills">
+      <div class="pill"><span class="live-dot"></span> 4 platforms live</div>
+      <div class="pill">Voice-first AI (Artificial Intelligence)</div>
+      <div class="pill">Synthetic Data</div>
+    </div>
+  </header>
+
+  <!-- IG SAFE / SANITISED NOTICE -->
+  <div class="notice" role="note" aria-label="Prototype notice">
+    <span class="tag">Prototype</span>
+    <p>
+      <strong>Sanitised prototype hub</strong> for exploration and demonstration only. Not for clinical decision-making.
+    </p>
+  </div>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-eyebrow">🏥 Phase 1 · February 2026</div>
+    <h2>
+      <span class="line1">AI Prototype Sandbox</span>
+    </h2>
+
+    <p class="hero-body">
+      A suite of department-by-department analytical prototypes designed for rapid iteration with operational teams.
+      Clear, spoken outputs for day-to-day questions, with a focus on safe demonstration, verification, and handover to production teams.
+    </p>
+
+    <!-- Animated ECG strip (visual motif only) -->
+    <div class="hero-ecg" aria-hidden="true">
+      <svg viewBox="0 0 1800 48" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+        <path class="ecg-path2" d="M0,24 L80,24 L90,24 L98,6 L106,42 L114,10 L122,24 L140,24
+          L220,24 L230,24 L238,6 L246,42 L254,10 L262,24 L280,24
+          L360,24 L370,24 L378,6 L386,42 L394,10 L402,24 L420,24
+          L500,24 L510,24 L518,6 L526,42 L534,10 L542,24 L560,24
+          L640,24 L650,24 L658,6 L666,42 L674,10 L682,24 L700,24
+          L780,24 L790,24 L798,6 L806,42 L814,10 L822,24 L840,24
+          L920,24 L930,24 L938,6 L946,42 L954,10 L962,24 L980,24
+          L1060,24 L1070,24 L1078,6 L1086,42 L1094,10 L1102,24 L1120,24
+          L1200,24 L1210,24 L1218,6 L1226,42 L1234,10 L1242,24 L1260,24
+          L1340,24 L1350,24 L1358,6 L1366,42 L1374,10 L1382,24 L1400,24
+          L1480,24 L1490,24 L1498,6 L1506,42 L1514,10 L1522,24 L1540,24
+          L1620,24 L1630,24 L1638,6 L1646,42 L1654,10 L1662,24 L1680,24
+          L1800,24"/>
+        <path class="ecg-path" d="M0,24 L80,24 L90,24 L98,6 L106,42 L114,10 L122,24 L140,24
+          L220,24 L230,24 L238,6 L246,42 L254,10 L262,24 L280,24
+          L360,24 L370,24 L378,6 L386,42 L394,10 L402,24 L420,24
+          L500,24 L510,24 L518,6 L526,42 L534,10 L542,24 L560,24
+          L640,24 L650,24 L658,6 L666,42 L674,10 L682,24 L700,24
+          L780,24 L790,24 L798,6 L806,42 L814,10 L822,24 L840,24
+          L920,24 L930,24 L938,6 L946,42 L954,10 L962,24 L980,24
+          L1060,24 L1070,24 L1078,6 L1086,42 L1094,10 L1102,24 L1120,24
+          L1200,24 L1210,24 L1218,6 L1226,42 L1234,10 L1242,24 L1260,24
+          L1340,24 L1350,24 L1358,6 L1366,42 L1374,10 L1382,24 L1400,24
+          L1480,24 L1490,24 L1498,6 L1506,42 L1514,10 L1522,24 L1540,24
+          L1620,24 L1630,24 L1638,6 L1646,42 L1654,10 L1662,24 L1680,24
+          L1800,24"/>
+      </svg>
+    </div>
+
+    <!-- Stats row -->
+    <div class="stats-row">
+      <div class="stat-item">
+        <div class="stat-num">781<span> cases</span></div>
+        <div class="stat-label">Example dataset analysed</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">4<span> live</span></div>
+        <div class="stat-label">Platforms deployed</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">6+<span> depts</span></div>
+        <div class="stat-label">Departments in roadmap</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">0<span> data</span></div>
+        <div class="stat-label">Stored on server (prototype design)</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LIVE PLATFORMS -->
+  <div class="section-hdr">
+    <div class="section-hdr-title">🟢 Live platforms</div>
+    <div class="section-hdr-line"></div>
+  </div>
+
+  <div class="grid" style="margin-bottom:20px">
+
+    <!-- CLARA -->
+    <article class="card card-half" data-tilt data-accent="clara">
+      <div class="card-inner">
+        <div class="status live">Live · February 2026</div>
+        <div class="dept-badge">
+          <div class="dept-icon" style="background:rgba(0,94,184,.2);border:1px solid rgba(65,182,230,.2)">🫀</div>
+          <div>
+            <div style="font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--nhs-light);margin-bottom:2px">Adult Cardiac Surgery</div>
+            <div class="card-title">CLARA</div>
+          </div>
+        </div>
+
+        <p class="card-desc">
+          Voice-first AI (Artificial Intelligence) advisor for theatre operations. Ask questions about overruns,
+          cancellations, scheduling patterns, and terminology — answered in plain spoken English from a local export.
+        </p>
+
+        <div class="card-art" aria-hidden="true">
+          <svg viewBox="0 0 600 120" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="clg" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0" stop-color="#005EB8" stop-opacity=".9"/>
+                <stop offset="1" stop-color="#00A9CE" stop-opacity=".9"/>
+              </linearGradient>
+              <filter id="cglow">
+                <feGaussianBlur stdDeviation="2.5" result="b"/>
+                <feMerge>
+                  <feMergeNode in="b"/>
+                  <feMergeNode in="SourceGraphic"/>
+                </feMerge>
+              </filter>
+            </defs>
+            <rect width="600" height="120" fill="rgba(0,48,135,.12)"/>
+            <circle cx="180" cy="55" r="90" fill="rgba(0,94,184,.12)"/>
+            <path d="M20,60 L80,60 L90,60 L98,20 L106,100 L114,28 L122,60 L180,60
+                     L240,60 L250,60 L258,20 L266,100 L274,28 L282,60 L340,60
+                     L400,60 L410,60 L418,20 L426,100 L434,28 L442,60 L580,60"
+              fill="none" stroke="url(#clg)" stroke-width="2.5" stroke-linecap="round"
+              filter="url(#cglow)" opacity=".95"
+              stroke-dasharray="30 0">
+              <animate attributeName="stroke-dashoffset" from="0" to="-600" dur="2.8s" repeatCount="indefinite"/>
+            </path>
+            <circle cx="500" cy="55" r="28" fill="rgba(0,94,184,.3)" stroke="rgba(65,182,230,.4)" stroke-width="1.5"/>
+            <text x="500" y="64" text-anchor="middle" font-size="22" fill="rgba(255,255,255,.8)">🎤</text>
+          </svg>
+        </div>
+
+        <div class="card-features">
+          <span class="feat">Voice</span>
+          <span class="feat">Local export</span>
+          <span class="feat">Prediction</span>
+          <span class="feat">Terminology</span>
+        </div>
+
+        <div class="cta-box" data-tilt-cta>
+        <div class="card-actions">
+<a class="cta cta-clara" href="https://clara.prototype-sandbox.dev" target="_blank" rel="noreferrer">
+            Open CLARA ↗
+          </a>
+          <div class="url-tag">clara.prototype-sandbox.dev
+        </div>
+      </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- Explorer -->
+    <article class="card card-half" data-tilt data-accent="cardiac">
+      <div class="card-inner">
+        <div class="status live">Live · January 2026</div>
+        <div class="dept-badge">
+          <div class="dept-icon" style="background:rgba(0,48,135,.25);border:1px solid rgba(0,94,184,.3)">❤️</div>
+          <div>
+            <div style="font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--nhs-light);margin-bottom:2px">Adult Cardiac Surgery</div>
+            <div class="card-title">Theatre Explorer</div>
+          </div>
+        </div>
+
+        <p class="card-desc">
+          Interactive analytics for theatre operations: efficiency, surgeon profiles, scheduling, cancellations,
+          prediction, and data quality — designed for rapid team-led tailoring.
+        </p>
+
+        <div class="card-art" aria-hidden="true">
+          <svg viewBox="0 0 600 120" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="alg" x1="0" y1="1" x2="0" y2="0">
+                <stop offset="0" stop-color="#003087" stop-opacity=".5"/>
+                <stop offset="1" stop-color="#41B6E6" stop-opacity=".8"/>
+              </linearGradient>
+            </defs>
+            <rect width="600" height="120" fill="rgba(0,48,135,.12)"/>
+            <rect x="40"  y="85" width="32" height="20" rx="3" fill="url(#alg)" opacity=".9"/>
+            <rect x="86"  y="60" width="32" height="45" rx="3" fill="url(#alg)" opacity=".9"/>
+            <rect x="132" y="40" width="32" height="65" rx="3" fill="url(#alg)" opacity=".9"/>
+            <rect x="178" y="30" width="32" height="75" rx="3" fill="url(#alg)" opacity=".9"/>
+            <rect x="224" y="50" width="32" height="55" rx="3" fill="url(#alg)" opacity=".9"/>
+            <rect x="270" y="70" width="32" height="35" rx="3" fill="url(#alg)" opacity=".9"/>
+            <rect x="316" y="45" width="32" height="60" rx="3" fill="url(#alg)" opacity=".9"/>
+            <rect x="362" y="25" width="32" height="80" rx="3" fill="url(#alg)" opacity=".9"/>
+            <path d="M56,80 L102,55 L148,38 L194,28 L240,48 L286,65 L332,42 L378,22"
+              fill="none" stroke="rgba(65,182,230,.7)" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="480" cy="40" r="5" fill="rgba(65,182,230,.8)"/>
+            <circle cx="510" cy="65" r="7" fill="rgba(0,150,57,.7)"/>
+            <circle cx="545" cy="30" r="4" fill="rgba(255,184,28,.8)"/>
+            <circle cx="555" cy="80" r="6" fill="rgba(65,182,230,.6)"/>
+            <circle cx="490" cy="90" r="3" fill="rgba(218,41,28,.7)"/>
+          </svg>
+        </div>
+
+        <div class="card-features">
+          <span class="feat">Charts</span>
+          <span class="feat">Modules</span>
+          <span class="feat">Prediction</span>
+          <span class="feat">Plain English</span>
+        </div>
+
+        <div class="cta-box" data-tilt-cta>
+        <div class="card-actions">
+<a class="cta cta-cardiac" href="https://cardiac.prototype-sandbox.dev" target="_blank" rel="noreferrer">
+            Open Explorer ↗
+          </a>
+          <div class="url-tag">cardiac.prototype-sandbox.dev
+        </div>
+      </div>
+        </div>
+      </div>
+    </article>
+
+
+    <!-- ARIA -->
+    <article class="card card-half" data-tilt data-accent="ed">
+      <div class="card-inner">
+        <div class="status live">Live · February 2026</div>
+        <div class="dept-badge">
+          <div class="dept-icon" style="background:rgba(218,41,28,.14);border:1px solid rgba(218,41,28,.25)">🩻</div>
+          <div>
+            <div style="font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:rgba(248,113,113,.75);margin-bottom:2px">Radiology</div>
+            <div class="card-title">ARIA</div>
+          </div>
+        </div>
+
+        <p class="card-desc">
+          Radiology workbench prototype: synthetic workflow, studies, and reporting — designed for safe demo, rapid iteration,
+          and voice-first interaction.
+        </p>
+
+        <div class="card-art" aria-hidden="true">
+          <svg viewBox="0 0 600 120" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="arg" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0" stop-color="#DA291C" stop-opacity=".9"/>
+                <stop offset="1" stop-color="#FFB81C" stop-opacity=".9"/>
+              </linearGradient>
+              <filter id="aglow">
+                <feGaussianBlur stdDeviation="2.5" result="b"/>
+                <feMerge>
+                  <feMergeNode in="b"/>
+                  <feMergeNode in="SourceGraphic"/>
+                </feMerge>
+              </filter>
+            </defs>
+            <rect width="600" height="120" fill="rgba(218,41,28,.07)"/>
+            <path d="M40,84 C120,20 220,20 300,84 C380,118 480,118 560,84"
+              fill="none" stroke="url(#arg)" stroke-width="3" stroke-linecap="round" filter="url(#aglow)" opacity=".95"/>
+            <circle cx="130" cy="55" r="22" fill="rgba(255,184,28,.18)" stroke="rgba(255,184,28,.35)" stroke-width="1.5"/>
+            <text x="130" y="63" text-anchor="middle" font-size="18" fill="rgba(255,255,255,.82)">📝</text>
+            <circle cx="470" cy="58" r="26" fill="rgba(218,41,28,.18)" stroke="rgba(218,41,28,.35)" stroke-width="1.5"/>
+            <text x="470" y="66" text-anchor="middle" font-size="20" fill="rgba(255,255,255,.82)">🎙️</text>
+          </svg>
+        </div>
+
+        <div class="card-features">
+          <span class="feat">Workbench</span>
+          <span class="feat">Synthetic data</span>
+          <span class="feat">Reporting</span>
+          <span class="feat">Voice</span>
+        </div>
+
+        <div class="cta-box" data-tilt-cta>
+        <div class="card-actions">
+<a class="cta cta-ed" href="https://aria.prototype-sandbox.dev" target="_blank" rel="noreferrer">
+            Open ARIA ↗
+          </a>
+          <div class="url-tag">aria.prototype-sandbox.dev
+        </div>
+      </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- MWIA / Ward -->
+    <article class="card card-half" data-tilt data-accent="math">
+      <div class="card-inner">
+        <div class="status live">Live · February 2026</div>
+        <div class="dept-badge">
+          <div class="dept-icon" style="background:rgba(124,58,237,.14);border:1px solid rgba(124,58,237,.25)">🛏️</div>
+          <div>
+            <div style="font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:rgba(167,139,250,.85);margin-bottom:2px">Ward / Flow</div>
+            <div class="card-title">MWIA Modern Ward Intelligence Advisor</div>
+          </div>
+        </div>
+
+        <p class="card-desc">
+          Ward/flow prototype: operational prompts, synthetic dashboards, and workflow tooling — tuned for quick iteration and
+          safe demonstration.
+        </p>
+        <div class="card-art" aria-hidden="true">
+          <svg viewBox="0 0 600 120" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="mwiaG" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0" stop-color="#7C3AED" stop-opacity=".9"/>
+                <stop offset="1" stop-color="#A78BFA" stop-opacity=".9"/>
+              </linearGradient>
+              <filter id="mwiaGlow" x="-20%" y="-50%" width="140%" height="200%">
+                <feGaussianBlur stdDeviation="6" result="b"/>
+                <feColorMatrix in="b" type="matrix"
+                  values="1 0 0 0 0
+                          0 1 0 0 0
+                          0 0 1 0 0
+                          0 0 0 .55 0" result="g"/>
+                <feMerge>
+                  <feMergeNode in="g"/>
+                  <feMergeNode in="SourceGraphic"/>
+                </feMerge>
+              </filter>
+            </defs>
+
+            <!-- dashboard frame -->
+            <rect x="22" y="18" width="556" height="84" rx="18" fill="rgba(255,255,255,.03)" stroke="rgba(167,139,250,.20)"/>
+
+            <!-- left: bed/occupancy bars -->
+            <g opacity=".95">
+              <rect x="52" y="36" width="118" height="12" rx="6" fill="rgba(167,139,250,.18)"/>
+              <rect x="52" y="56" width="160" height="12" rx="6" fill="rgba(167,139,250,.18)"/>
+              <rect x="52" y="76" width="92"  height="12" rx="6" fill="rgba(167,139,250,.18)"/>
+              <rect x="52" y="36" width="90"  height="12" rx="6" fill="url(#mwiaG)" filter="url(#mwiaGlow)"/>
+              <rect x="52" y="56" width="132" height="12" rx="6" fill="url(#mwiaG)" filter="url(#mwiaGlow)"/>
+              <rect x="52" y="76" width="64"  height="12" rx="6" fill="url(#mwiaG)" filter="url(#mwiaGlow)"/>
+            </g>
+
+            <!-- right: flow line -->
+            <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M250 84 C290 58, 320 70, 350 48 C382 24, 418 40, 452 34 C490 28, 516 46, 548 28"
+                    stroke="rgba(167,139,250,.28)" stroke-width="10"/>
+              <path d="M250 84 C290 58, 320 70, 350 48 C382 24, 418 40, 452 34 C490 28, 516 46, 548 28"
+                    stroke="url(#mwiaG)" stroke-width="3.2" filter="url(#mwiaGlow)"/>
+            </g>
+
+            <!-- markers -->
+            <g>
+              <circle cx="250" cy="84" r="4.5" fill="#A78BFA"/>
+              <circle cx="350" cy="48" r="4.5" fill="#A78BFA"/>
+              <circle cx="452" cy="34" r="4.5" fill="#A78BFA"/>
+              <circle cx="548" cy="28" r="4.5" fill="#A78BFA"/>
+            </g>
+          </svg>
+        </div>
+
+
+        <div class="card-features">
+          <span class="feat">Ops</span>
+          <span class="feat">Dashboards</span>
+          <span class="feat">Workflows</span>
+          <span class="feat">Voice</span>
+        </div>
+
+        <div class="cta-box" data-tilt-cta>
+        <div class="card-actions">
+<a class="cta cta-math" href="https://ward.prototype-sandbox.dev" target="_blank" rel="noreferrer">
+            Open MWIA ↗
+          </a>
+          <div class="url-tag">ward.prototype-sandbox.dev
+        </div>
+      </div>
+        </div>
+      </div>
+    </article>
+
+  </div>
+
+  <!-- IN DEVELOPMENT -->
+  <div class="section-hdr">
+    <div class="section-hdr-title">🔧 In development</div>
+    <div class="section-hdr-line"></div>
+  </div>
+
+  <div class="grid" style="margin-bottom:20px">
+
+    <!-- Orthopaedics -->
+    <article class="card card-third" data-tilt data-accent="ortho">
+      <div class="card-inner">
+        <div class="status dev">In development</div>
+        <div class="dept-badge">
+          <div class="dept-icon" style="background:rgba(0,100,40,.2);border:1px solid rgba(0,150,57,.2)">🦴</div>
+          <div>
+            <div style="font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:rgba(74,222,128,.7);margin-bottom:2px">Orthopaedics</div>
+            <div class="card-title" style="font-size:17px">Joint & Trauma Analytics</div>
+          </div>
+        </div>
+        <p class="card-desc" style="font-size:13px">
+          Theatre utilisation, waiting list intelligence and post-operative outcome analysis for orthopaedic procedures.
+        </p>
+        <div class="cta-box" data-tilt-cta>
+        <div class="card-actions">
+<span class="cta cta-coming">Coming soon</span>
+          <div class="url-tag">ortho.prototype-sandbox.dev
+        </div>
+      </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- Emergency Department -->
+    <article class="card card-third" data-tilt data-accent="ed">
+      <div class="card-inner">
+        <div class="status dev">In development</div>
+        <div class="dept-badge">
+          <div class="dept-icon" style="background:rgba(180,20,10,.2);border:1px solid rgba(218,41,28,.2)">🚨</div>
+          <div>
+            <div style="font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:rgba(248,113,113,.7);margin-bottom:2px">Emergency Department</div>
+            <div class="card-title" style="font-size:17px">ED Flow Intelligence</div>
+          </div>
+        </div>
+        <p class="card-desc" style="font-size:13px">
+          4-hour target analytics, patient flow modelling and demand forecasting for emergency department operations.
+        </p>
+        <div class="cta-box" data-tilt-cta>
+        <div class="card-actions">
+<span class="cta cta-coming">Coming soon</span>
+          <div class="url-tag">ed.prototype-sandbox.dev
+        </div>
+      </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- Mathematics -->
+    <article class="card card-third" data-tilt data-accent="math">
+      <div class="card-inner">
+        <div class="status live">Live</div>
+        <div class="dept-badge">
+          <div class="dept-icon" style="background:rgba(80,20,180,.2);border:1px solid rgba(124,58,237,.2)">∑</div>
+          <div>
+            <div style="font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:rgba(167,139,250,.8);margin-bottom:2px">Research tools</div>
+            <div class="card-title" style="font-size:17px">Mathematics Platform</div>
+          </div>
+        </div>
+        <p class="card-desc" style="font-size:13px">
+          Self-similar structures, pattern discovery and mathematical visualisation for research and clinical education.
+        </p>
+        <div class="cta-box" data-tilt-cta>
+        <div class="card-actions">
+<a class="cta cta-math" href="https://math.prototype-sandbox.dev" target="_blank" rel="noreferrer">
+            Open ↗
+          </a>
+          <div class="url-tag">math.prototype-sandbox.dev
+        </div>
+      </div>
+        </div>
+      </div>
+    </article>
+
+  </div>
+
+  <!-- ROADMAP -->
+  <div class="section-hdr">
+    <div class="section-hdr-title">📋 On the roadmap</div>
+    <div class="section-hdr-line"></div>
+  </div>
+
+  <div class="coming-row">
+    <div class="coming-card" style="animation-delay:.1s">
+      <div class="coming-icon">💊</div>
+      <div><div class="coming-dept">Pharmacy</div><div class="coming-sub">Medicines management · drug usage analytics</div></div>
+    </div>
+    <div class="coming-card" style="animation-delay:.2s">
+      <div class="coming-icon">🧠</div>
+      <div><div class="coming-dept">Neurology</div><div class="coming-sub">Stroke pathway · referral analytics</div></div>
+    </div>
+    <div class="coming-card" style="animation-delay:.3s">
+      <div class="coming-icon">💰</div>
+      <div><div class="coming-dept">Operational finance</div><div class="coming-sub">Variance reports · budget intelligence</div></div>
+    </div>
+    <div class="coming-card" style="animation-delay:.4s">
+      <div class="coming-icon">🛏️</div>
+      <div><div class="coming-dept">Bed management</div><div class="coming-sub">Occupancy · discharge planning · flow</div></div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-left">
+      <strong>KCH ICT (Information and Communication Technology)</strong> · AI Prototype Sandbox · Sanitised hub<br>
+      Built by David · February 2026 · Prototype design: no server-side retention
+    </div>
+    <div class="footer-links">
+      <a class="footer-link" href="https://cardiac.prototype-sandbox.dev" target="_blank" rel="noreferrer">
+        <span class="footer-dot" style="background:var(--nhs-light)"></span> Theatre Explorer
+      </a>
+      <a class="footer-link" href="https://clara.prototype-sandbox.dev" target="_blank" rel="noreferrer">
+        <span class="footer-dot" style="background:var(--nhs-aqua)"></span> CLARA
+      </a>
+      <a class="footer-link" href="https://aria.prototype-sandbox.dev" target="_blank" rel="noreferrer">
+        <span class="footer-dot" style="background:rgba(248,113,113,.9)"></span> ARIA
+      </a>
+      <a class="footer-link" href="https://ward.prototype-sandbox.dev" target="_blank" rel="noreferrer">
+        <span class="footer-dot" style="background:#a78bfa"></span> MWIA
+      </a>
+      <a class="footer-link" href="https://math.prototype-sandbox.dev" target="_blank" rel="noreferrer">
+        <span class="footer-dot" style="background:#a78bfa"></span> Math
+      </a>
+    </div>
+  </footer>
+
+</main>
+
+<script>
+(function(){
+  const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // If OS requests reduced motion, we keep visuals but reduce intensity.
+
+
+  const canvas = document.getElementById("fx");
+  const ctx = canvas.getContext("2d",{alpha:true});
+  let w=0,h=0,dpr=1;
+  const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+  const rand=(a,b)=>a+Math.random()*(b-a);
+
+  function resize(){
+    w=window.innerWidth; h=window.innerHeight;
+    dpr=Math.max(1,Math.min(2,window.devicePixelRatio||1));
+    canvas.width=Math.floor(w*dpr); canvas.height=Math.floor(h*dpr);
+    canvas.style.width=w+"px"; canvas.style.height=h+"px";
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+  }
+
+  // NHS-coloured dust particles
+  const dots=[];
+  const COLORS=["#005EB8","#41B6E6","#00A9CE","#009639","#003087","#60a5fa"];
+  function seedDots(){
+    dots.length=0;
+    for(let i=0;i<100;i++){
+      dots.push({
+        x:rand(0,w),y:rand(0,h),
+        r:rand(.8,2.2),
+        vx:rand(-.22,.22),vy:rand(-.16,.16),
+        a:rand(.08,.18),
+        col:COLORS[Math.floor(rand(0,COLORS.length))]
+      });
+    }
+  }
+
+  // ── Tesseract ───────────────────────────────────────────
+  const tesseract=(()=>{
+    const pts4=[];
+    for(let i=0;i<16;i++) pts4.push([(i&1)?1:-1,(i&2)?1:-1,(i&4)?1:-1,(i&8)?1:-1]);
+    const edges=[];
+    for(let a=0;a<16;a++) for(let b=a+1;b<16;b++){
+      const d=a^b;
+      if(d && (d&(d-1))===0) edges.push([a,b]);
+    }
+
+    function rot4(v,i,j,a){
+      const c=Math.cos(a),s=Math.sin(a),vi=v[i],vj=v[j];
+      v[i]=vi*c-vj*s;v[j]=vi*s+vj*c;
+    }
+    function p4to3(v,wd){const k=wd/(wd-v[3]);return[v[0]*k,v[1]*k,v[2]*k]}
+    function p3to2(v,zd){const k=zd/(zd-v[2]);return[v[0]*k,v[1]*k]}
+
+    function draw({cx,cy,scale,t,alpha,lineW}){
+      const a1=t*.55,a2=t*.41,a3=t*.33,a4=t*.27,wDist=3,zDist=3.6;
+      const pts2=new Array(16);
+
+      for(let i=0;i<16;i++){
+        const v=pts4[i].slice();
+        rot4(v,0,1,a1);rot4(v,0,2,a2);rot4(v,0,3,a3);
+        rot4(v,1,3,a4);rot4(v,2,3,a2*.85);
+
+        const v3=p4to3(v,wDist);
+
+        const cx3=Math.cos(a2*.7),sx3=Math.sin(a2*.7);
+        const cz3=Math.cos(a1*.55),sz3=Math.sin(a1*.55);
+
+        const y1=v3[1]*cx3-v3[2]*sx3, z1=v3[1]*sx3+v3[2]*cx3;
+        v3[1]=y1; v3[2]=z1;
+
+        const x2=v3[0]*cz3-v3[1]*sz3, y2=v3[0]*sz3+v3[1]*cz3;
+        v3[0]=x2; v3[1]=y2;
+
+        const p2=p3to2(v3,zDist);
+        pts2[i]=[cx+p2[0]*scale, cy+p2[1]*scale, v3[2]];
+      }
+
+      const es=edges.slice().sort((a,b)=>
+        (pts2[a[0]][2]+pts2[a[1]][2])*.5 - (pts2[b[0]][2]+pts2[b[1]][2])*.5
+      );
+
+      ctx.save();
+      ctx.globalCompositeOperation="lighter";
+      ctx.lineWidth=lineW;
+
+      for(const [a,b] of es){
+        const pa=pts2[a], pb=pts2[b];
+        const depth=clamp(((pa[2]+pb[2])*.5+1.4)/2.8,0,1);
+        const hue=200+depth*28;
+        ctx.strokeStyle=`hsla(${hue},90%,65%,${alpha*(0.4+depth*.6)})`;
+        ctx.beginPath(); ctx.moveTo(pa[0],pa[1]); ctx.lineTo(pb[0],pb[1]); ctx.stroke();
+      }
+
+      for(let i=0;i<16;i++){
+        const p=pts2[i];
+        const depth=clamp((p[2]+1.4)/2.8,0,1);
+        ctx.fillStyle=`rgba(65,182,230,${alpha*(.2+depth*.3)})`;
+        ctx.beginPath(); ctx.arc(p[0],p[1],1+depth*1.4,0,Math.PI*2); ctx.fill();
+      }
+
+      ctx.restore();
+    }
+
+    return { draw };
+  })();
+
+  // ── Damped tilt (cards + CTA boxes) ──────────────────────────────
+  function lerp(a,b,t){return a+(b-a)*t}
+  function setupTilt(selector, opts){
+    const els=[...document.querySelectorAll(selector)].map(el=>({
+      el, rx:0, ry:0, tx:0, ty:0, hovering:false,
+      maxX:opts.maxX, maxY:opts.maxY, damp:opts.damp,
+      lift:opts.lift, scale:opts.scale,
+      targetSmooth: opts.targetSmooth ?? 0
+    }));
+
+    els.forEach(c=>{
+      c.el.addEventListener("pointerenter",()=>{c.hovering=true});
+      c.el.addEventListener("pointerleave",()=>{
+        c.hovering=false; c.tx=0; c.ty=0;
+      });
+      c.el.addEventListener("pointermove",(e)=>{
+        const r=c.el.getBoundingClientRect();
+        const x=(e.clientX-r.left)/r.width;
+        const y=(e.clientY-r.top)/r.height;
+
+        const nx=clamp((.5-y)*c.maxX*2,-c.maxX,c.maxX);
+        const ny=clamp((x-.5)*c.maxY*2,-c.maxY,c.maxY);
+
+        // optional low-pass on targets to reduce micro-jitter
+        if(c.targetSmooth>0){
+          c.tx = lerp(c.tx, nx, c.targetSmooth);
+          c.ty = lerp(c.ty, ny, c.targetSmooth);
+        }else{
+          c.tx = nx; c.ty = ny;
+        }
+      },{passive:true});
+
+      // pulse/glow on "selection"
+      c.el.addEventListener("pointerdown",()=>{
+        c.el.classList.remove("is-selected");
+        // force reflow so animation restarts reliably
+        void c.el.offsetWidth;
+        c.el.classList.add("is-selected");
+        setTimeout(()=>c.el.classList.remove("is-selected"), 600);
+      },{passive:true});
+    });
+
+    return els;
+  }
+
+  // Cards: slightly stronger wobble
+  const cards = setupTilt("[data-tilt]", { maxX:4, maxY:5, damp:0.12, lift:1.2, scale:1.007, targetSmooth:0.0 });
+
+  // CTA boxes: tighter, a bit snappier + tiny target smoothing for premium feel
+  const ctas  = setupTilt("[data-tilt-cta]", { maxX:2.2, maxY:2.8, damp:0.18, lift:0.6, scale:1.01, targetSmooth:0.35 });
+
+  function animateTilt(){
+    for(const c of [...cards, ...ctas]){
+      c.rx = lerp(c.rx, c.tx, c.damp);
+      c.ry = lerp(c.ry, c.ty, c.damp);
+
+      const lift = c.hovering ? c.lift : 0;
+      const scale = c.hovering ? c.scale : 1;
+
+      c.el.style.setProperty("--rx", `${c.rx}deg`);
+      c.el.style.setProperty("--ry", `${c.ry}deg`);
+      c.el.style.setProperty("--lift", `${lift}px`);
+      c.el.style.setProperty("--scale", `${scale}`);
+    }
+    requestAnimationFrame(animateTilt);
+  }
+  requestAnimationFrame(animateTilt);
+
+  // ── Footer orbits motif ──────────────────────────────────
+  function drawOrbits(now){
+    const t=now/1000, cx=w*.88, cy=h*.915, base=Math.min(w,h)*.055;
+    ctx.save(); ctx.globalCompositeOperation="lighter";
+
+    ctx.fillStyle="rgba(0,94,184,0.10)";
+    ctx.beginPath(); ctx.arc(cx,cy,base*.16,0,Math.PI*2); ctx.fill();
+
+    const rings=[
+      {a:base*.70,b:base*.42,speed:.55,hue:210,planet:2.0},
+      {a:base*.96,b:base*.58,speed:.40,hue:195,planet:2.4},
+      {a:base*1.22,b:base*.74,speed:.30,hue:220,planet:2.8},
+    ];
+
+    for(let i=0;i<rings.length;i++){
+      const r=rings[i];
+      ctx.strokeStyle=`hsla(${r.hue},85%,65%,0.09)`;
+      ctx.lineWidth=1;
+      ctx.beginPath();
+      for(let s=0;s<=128;s++){
+        const a=(s/128)*Math.PI*2;
+        ctx.lineTo(cx+Math.cos(a)*r.a, cy+Math.sin(a)*r.b);
+      }
+      ctx.closePath();
+      ctx.stroke();
+
+      const ap=t*(r.speed*2.2)+i*1.7;
+      const px=cx+Math.cos(ap)*r.a, py=cy+Math.sin(ap)*r.b;
+      ctx.fillStyle=`hsla(${r.hue},88%,68%,0.48)`;
+      ctx.beginPath(); ctx.arc(px,py,r.planet,0,Math.PI*2); ctx.fill();
+
+      ctx.fillStyle=`hsla(${r.hue},88%,68%,0.14)`;
+      ctx.beginPath(); ctx.arc(px,py,r.planet*2.2,0,Math.PI*2); ctx.fill();
+    }
+
+    ctx.restore();
+  }
+
+  // ── Render loop ──────────────────────────────────────────
+  function frame(now){
+    ctx.fillStyle="rgba(0,0,0,0.10)";
+    ctx.fillRect(0,0,w,h);
+
+    // particle network
+    ctx.save(); ctx.globalCompositeOperation="lighter";
+    for(let i=0;i<dots.length;i++){
+      const d=dots[i];
+      d.x+=d.vx; d.y+=d.vy;
+      if(d.x<-20)d.x=w+20; if(d.x>w+20)d.x=-20;
+      if(d.y<-20)d.y=h+20; if(d.y>h+20)d.y=-20;
+
+      const maxD=140;
+      for(let j=i+1;j<dots.length;j++){
+        const o=dots[j];
+        const dx=d.x-o.x, dy=d.y-o.y;
+        const dist2=dx*dx+dy*dy;
+        if(dist2<maxD*maxD){
+          const tt=1-Math.sqrt(dist2)/maxD;
+          ctx.strokeStyle=`rgba(0,94,184,${0.055*tt})`;
+          ctx.lineWidth=1;
+          ctx.beginPath(); ctx.moveTo(d.x,d.y); ctx.lineTo(o.x,o.y); ctx.stroke();
+        }
+      }
+
+      ctx.fillStyle=d.col;
+      ctx.globalAlpha=d.a;
+      ctx.beginPath(); ctx.arc(d.x,d.y,d.r,0,Math.PI*2); ctx.fill();
+      ctx.globalAlpha=1;
+    }
+    ctx.restore();
+
+    // tesseract
+    tesseract.draw({
+      cx:w*.91, cy:h*.30,
+      scale:Math.min(w,h)*.068,
+      t:now/1000*.95+1.4,
+      alpha:.13,
+      lineW:1.1
+    });
+
+    drawOrbits(now);
+    requestAnimationFrame(frame);
+  }
+
+  resize();
+  seedDots();
+  ctx.fillStyle="rgba(0,0,0,1)";
+  ctx.fillRect(0,0,w,h);
+  requestAnimationFrame(frame);
+
+  window.addEventListener("resize",()=>{
+    resize();
+    seedDots();
+    ctx.fillStyle="rgba(0,0,0,1)";
+    ctx.fillRect(0,0,w,h);
+  },{passive:true});
+})();
+</script>
+</body>
+</html>
